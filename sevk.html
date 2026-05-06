@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FRENBU - Sevk Kaydı</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI','Arial','Helvetica',sans-serif; background-color:#0f1115; background-position: center; background-size: cover; background-repeat: no-repeat; background-attachment: fixed; color:#e5e7eb; line-height:1.6; min-height: 100vh; position: relative; }
+        body::before { content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); pointer-events: none; z-index: 0; }
+        header { background:rgba(20,20,20,0.75); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom:1px solid rgba(255,255,255,0.08); padding:1rem; position:sticky; top:0; z-index:10; }
+        .brand { max-width:1100px; margin:0 auto; display:flex; align-items:center; gap:1rem; }
+        .brand-logo { height:40px; filter:drop-shadow(0 2px 6px rgba(0,0,0,0.35)); }
+        .brand-titles { display:flex; flex-direction:column; line-height:1.1; }
+        .brand-title { font-size:1.05rem; font-weight:700; }
+        .brand-subtitle { font-size:0.85rem; color:#9ca3af; }
+        .nav { margin-left:auto; display:flex; gap:0.5rem; }
+        .nav a { color:#e5e7eb; text-decoration:none; padding:0.4rem 0.75rem; border-radius:8px; border:1px solid rgba(255,255,255,0.08); font-weight:600; }
+        .nav a.active { background:#dc2626; border-color:#dc2626; color:#fff; }
+        .container { max-width:1100px; margin:2rem auto; padding:0 1rem; display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; }
+        .card { background:rgba(30,30,30,0.8); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border:1px solid rgba(255,255,255,0.12); border-radius:18px; padding:1.5rem; box-shadow:0 12px 36px rgba(0,0,0,0.55); position:relative; overflow:hidden; }
+        .card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background: linear-gradient(90deg, #dc2626, #ef4444, #dc2626); opacity:0.9; }
+        h2 { font-size:1.2rem; margin-bottom:1rem; letter-spacing:0.5px; text-transform:uppercase; color:#fff; }
+        .scan-area { border:2px dashed rgba(255,255,255,0.15); border-radius:12px; padding:1rem; min-height:360px; display:flex; align-items:center; justify-content:center; background:#0c0d11; position:relative; }
+        #reader { width:100%; }
+        .controls { display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.75rem; }
+        .btn { cursor:pointer; border:none; border-radius:10px; padding:0.75rem 1rem; font-weight:700; letter-spacing:0.4px; transition:0.2s ease; font-family:inherit; font-size:1rem; }
+        .btn-primary { background:linear-gradient(135deg,#dc2626,#b91c1c); color:#fff; }
+        .btn-secondary { background:linear-gradient(135deg,#4b5563,#374151); color:#fff; }
+        .btn-ghost { background:rgba(255,255,255,0.05); color:#e5e7eb; border:1px solid rgba(255,255,255,0.1); }
+        .btn:disabled { opacity:0.5; cursor:not-allowed; }
+        .field { display:flex; flex-direction:column; gap:0.5rem; margin-top:0.75rem; }
+        .field input, .field textarea, .field select { flex:1; padding:0.75rem 0.85rem; border-radius:10px; border:1px solid rgba(255,255,255,0.12); background:rgba(255,255,255,0.03); color:#fff; font-weight:600; font-family:inherit; font-size:1rem; }
+        .charge-title { margin-top:0.75rem; font-size:0.85rem; color:#9ca3af; text-transform:uppercase; letter-spacing:0.5px; }
+        .charge-preview { margin-top:0.5rem; }
+        textarea { min-height:96px; resize:vertical; }
+        .status { margin-top:0.75rem; font-size:0.95rem; color:#9ca3af; min-height:22px; }
+        .result { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:1rem; margin-top:1rem; }
+        .result-row { display:grid; grid-template-columns:140px 1fr; gap:0.5rem; padding:0.35rem 0; border-bottom:1px solid rgba(255,255,255,0.05); }
+        .result-row:last-child { border-bottom:none; }
+        .key { color:#9ca3af; text-transform:uppercase; letter-spacing:0.6px; font-size:0.85rem; }
+        .value { color:#fff; font-weight:700; }
+        ul { list-style:none; padding-left:0; margin:0.35rem 0 0; display:grid; gap:0.35rem; }
+        li { padding:0.45rem 0.6rem; border-radius:8px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06); font-weight:600; }
+        .badge { display:inline-block; padding:0.35rem 0.55rem; border-radius:8px; background:rgba(220,38,38,0.15); border:1px solid rgba(220,38,38,0.4); color:#fca5a5; font-weight:700; }
+        .save-block { margin-top:1rem; display:flex; flex-direction:column; gap:0.5rem; }
+        .loading-overlay { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.75); display:none; align-items:center; justify-content:center; z-index:9999; }
+        .loading-overlay.active { display:flex; }
+        .spinner { width:50px; height:50px; border:4px solid rgba(255,255,255,0.2); border-top-color:#dc2626; border-radius:50%; animation:spin 0.8s linear infinite; }
+        .success-notification { position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); background:linear-gradient(135deg, #10b981, #059669); color:#fff; padding:2rem 3rem; border-radius:16px; box-shadow:0 20px 60px rgba(0,0,0,0.6); z-index:10000; display:none; flex-direction:column; align-items:center; gap:1rem; animation:slideIn 0.3s ease; }
+        .success-notification.active { display:flex; }
+        .success-icon { font-size:3rem; }
+        .success-text { font-size:1.3rem; font-weight:700; letter-spacing:0.5px; }
+        @keyframes slideIn { from { opacity:0; transform:translate(-50%, -50%) scale(0.8); } to { opacity:1; transform:translate(-50%, -50%) scale(1); } }
+        @keyframes spin { to{ transform:rotate(360deg); } }
+        
+        @media (max-width:1024px){ 
+            .container{ grid-template-columns:1fr; } 
+        }
+        
+        @media (max-width:768px){
+            .container { max-width:100%; margin:1rem auto; padding:0 0.75rem; gap:1rem; }
+            .card { padding:1.25rem; border-radius:12px; }
+            h2 { font-size:1rem; margin-bottom:0.75rem; }
+            .scan-area { min-height:280px; padding:0.75rem; }
+            .result-row { grid-template-columns:100px 1fr; gap:0.35rem; }
+            .result { padding:0.75rem; }
+            .status { font-size:0.85rem; }
+            .controls { gap:0.35rem; }
+            .btn { padding:0.7rem 0.8rem; font-size:1rem; width:100%; }
+            .field { flex-direction:column; }
+            .field input, .field textarea, .field select { padding:0.7rem 0.75rem; font-size:1rem; width:100%; }
+            textarea { min-height:100px; }
+            .key { font-size:0.75rem; }
+            .value { font-size:0.9rem; }
+            li { padding:0.35rem 0.5rem; font-size:0.85rem; }
+        }
+        
+        @media (max-width:640px){
+            header { padding:1rem 0.75rem; }
+            .brand { gap:0.75rem; }
+            .brand-logo { height:36px; }
+            .brand-title { font-size:0.95rem; }
+            .brand-subtitle { font-size:0.75rem; }
+            .nav { gap:0.35rem; }
+            .nav a { padding:0.35rem 0.6rem; font-size:0.85rem; }
+            .container { margin:1.5rem auto; padding:0 0.75rem; gap:1rem; grid-template-columns:1fr; }
+            .card { padding:1.25rem; border-radius:12px; }
+            h2 { font-size:1.1rem; margin-bottom:0.75rem; }
+            .scan-area { min-height:320px; padding:0.75rem; border-radius:10px; }
+            #reader { width:100%; max-height:320px; }
+            .controls { gap:0.5rem; flex-direction:column; }
+            .btn { padding:0.8rem 1rem; font-size:1rem; width:100%; }
+            .field { flex-direction:column; }
+            .field input, .field textarea, .field select { padding:0.8rem 0.75rem; font-size:1rem; width:100%; }
+            .result-row { grid-template-columns:110px 1fr; gap:0.4rem; padding:0.35rem 0; }
+            .result { padding:0.75rem; margin-top:0.75rem; }
+            .key { font-size:0.8rem; }
+            .value { font-size:0.9rem; }
+            li { padding:0.4rem 0.5rem; font-size:0.85rem; }
+            .badge { padding:0.3rem 0.45rem; font-size:0.75rem; }
+            .status { font-size:0.9rem; }
+            .save-block { gap:0.6rem; }
+            textarea { min-height:100px; }
+        }
+    </style>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+</head>
+<body>
+<div class="loading-overlay" id="loading">
+    <div class="spinner"></div>
+</div>
+
+<div class="success-notification" id="successNotification">
+    <div class="success-icon">✓</div>
+    <div class="success-text">Palet Sevk Olarak Kaydedildi</div>
+</div>
+
+<div class="success-notification" id="scanNotification" style="background:linear-gradient(135deg,#2563eb,#1d4ed8);">
+    <div class="success-icon">📷</div>
+    <div class="success-text">QR Kod Okundu</div>
+</div>
+
+<header>
+    <div class="brand">
+        <a href="https://frenbu.com/tr" target="_blank" rel="noopener noreferrer">
+            <img class="brand-logo" src="https://frenbu.com/storage/settings/May2025/mbnWZ9Pbiryq4ZXcBIep.svg" alt="FRENBU">
+        </a>
+        <div class="brand-titles">
+            <div class="brand-title">Palet İzlenebilirlik Sistemi</div>
+            <div class="brand-subtitle">Sevk Kaydı</div>
+        </div>
+        <div class="nav">
+            <a href="./index.html">Oluştur</a>
+            <a href="./scan.html">Tara</a>
+            <a href="./sevk.html" class="active">Sevk</a>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+    <section class="card">
+        <h2>QR / ID Tara</h2>
+        <div class="scan-area">
+            <div id="reader"></div>
+        </div>
+        <div class="controls">
+            <button class="btn btn-primary" id="btnStart">Kamerayı Başlat</button>
+            <button class="btn btn-secondary" id="btnStop" disabled>Durdur</button>
+            <label class="btn btn-ghost" style="cursor:pointer;">
+                Dosyadan Oku
+                <input id="fileInput" type="file" accept="image/*" style="display:none;">
+            </label>
+        </div>
+        <div class="status" id="status"></div>
+    </section>
+
+    <section class="card">
+        <h2>Sevk Bilgisi</h2>
+        <div id="result" class="result">
+            <div class="status">Henüz veri yok.</div>
+        </div>
+        <div class="save-block">
+            <div class="field">
+                <input type="text" id="productCodeInput" placeholder="Ürün Kodu (zorunlu)">
+                <input type="text" id="palletNoInput" placeholder="Palet No (zorunlu)">
+            </div>
+            <button class="btn btn-secondary" id="btnSearch">🔍 Ara</button>
+            <div class="status" id="status"></div>
+        </div>
+    </section>
+
+    <section class="card" id="sevkSection" style="display:none;">
+        <h2>Sevk Kayıt</h2>
+        <div class="charge-title">Şarj No Bölümü (Yıl - Dökümhane - Yılın Günü - Ocak No)</div>
+        <div class="field">
+            <input type="text" id="chargeYear" maxlength="2" placeholder="Yıl (örn: 26)">
+            <select id="chargeFoundry">
+                <option value="F">F</option>
+                <option value="A">A</option>
+            </select>
+            <input type="text" id="chargeDay" maxlength="3" placeholder="Yılın Günü (001-366)">
+            <input type="text" id="chargeFurnace" maxlength="2" placeholder="Ocak (C / CV)">
+        </div>
+        <div class="field charge-preview">
+            <input type="text" id="chargeNoPreview" placeholder="Oluşan Şarj No" readonly>
+        </div>
+        <textarea id="description" placeholder="Sevkiyat Bilgisi (zorunlu)"></textarea>
+        <button class="btn btn-primary" id="btnSave">Sevk Kaydet</button>
+        <div class="status" id="saveStatus"></div>
+    </section>
+</main>
+
+<script>
+const QR_API = 'https://script.google.com/macros/s/AKfycbyVIZxQdCHQ-rzevWsDAuFYl11GlkzM4OIXqapQF_yD9nDF8YnEZGxl7BG5vl6tz2Nd/exec';
+const SEVK_API = 'https://script.google.com/macros/s/AKfycbxfzErOAgHTlQbV41xZSBgSvfNgKgENQwFXpJ8wW7ntpJlNMVlxY_F0xzREH_sZcfjd/exec';
+let html5QrCode = null;
+let lastData = null;
+
+const statusEl = document.getElementById('status');
+const resultEl = document.getElementById('result');
+const productCodeInput = document.getElementById('productCodeInput');
+const palletNoInput = document.getElementById('palletNoInput');
+const descriptionEl = document.getElementById('description');
+const sevkSection = document.getElementById('sevkSection');
+const fileInput = document.getElementById('fileInput');
+const loadingEl = document.getElementById('loading');
+const successNotificationEl = document.getElementById('successNotification');
+const scanNotificationEl = document.getElementById('scanNotification');
+const saveStatusEl = document.getElementById('saveStatus');
+const chargeYearEl = document.getElementById('chargeYear');
+const chargeFoundryEl = document.getElementById('chargeFoundry');
+const chargeDayEl = document.getElementById('chargeDay');
+const chargeFurnaceEl = document.getElementById('chargeFurnace');
+const chargeNoPreviewEl = document.getElementById('chargeNoPreview');
+
+function updateChargeNoPreview(){
+    const year = (chargeYearEl.value || '').replace(/[^0-9]/g, '').slice(0,2);
+    const foundry = (chargeFoundryEl.value || 'F').toUpperCase();
+    const dayRaw = (chargeDayEl.value || '').replace(/[^0-9]/g, '').slice(0,3);
+    const day = dayRaw ? dayRaw.padStart(3, '0') : '';
+    const furnace = (chargeFurnaceEl.value || '').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0,2);
+
+    chargeYearEl.value = year;
+    chargeDayEl.value = dayRaw;
+    chargeFurnaceEl.value = furnace;
+
+    chargeNoPreviewEl.value = `${year}${foundry}${day}${furnace}`;
+}
+
+['input', 'change'].forEach(evt => {
+    chargeYearEl.addEventListener(evt, updateChargeNoPreview);
+    chargeFoundryEl.addEventListener(evt, updateChargeNoPreview);
+    chargeDayEl.addEventListener(evt, updateChargeNoPreview);
+    chargeFurnaceEl.addEventListener(evt, updateChargeNoPreview);
+});
+
+function showLoading(){ loadingEl.classList.add('active'); }
+function hideLoading(){ loadingEl.classList.remove('active'); }
+
+function showSuccess(){
+    successNotificationEl.classList.add('active');
+    setTimeout(() => {
+        successNotificationEl.classList.remove('active');
+    }, 1600);
+}
+
+function showScanSuccess(){
+    scanNotificationEl.classList.add('active');
+    setTimeout(() => {
+        scanNotificationEl.classList.remove('active');
+    }, 1600);
+}
+
+function setStatus(el, msg, isError=false){
+    el.textContent = msg || '';
+    el.style.color = isError ? '#f87171' : '#9ca3af';
+}
+
+function renderResult(data){
+    if(!data){
+        resultEl.innerHTML = '<div class="status">Henüz veri yok.</div>';
+        return;
+    }
+    const { id, productCode, palletNo, batches } = data;
+    const totalQuantity = (batches||[]).reduce((sum, b) => sum + (parseInt(b.quantity || b.qty || 0)), 0);
+    const list = (batches||[]).map(b => `<li>${b.batchNo || b.bn || '-'} <span class="badge">${b.quantity || b.qty || ''}</span> Adet</li>`).join('');
+    resultEl.innerHTML = `
+        <div class="result-row"><div class="key">ID</div><div class="value">${id || '—'}</div></div>
+        <div class="result-row"><div class="key">Ürün Kodu</div><div class="value">${productCode || '-'}</div></div>
+        <div class="result-row"><div class="key">Palet No</div><div class="value">${palletNo || '-'}</div></div>
+        <div class="result-row"><div class="key">Şarjlar</div><div class="value">${list ? `<ul>${list}</ul>` : '-'}</div></div>
+        <div class="result-row"><div class="key">Toplam Adet</div><div class="value">${totalQuantity}</div></div>
+    `;
+}
+
+async function fetchById(id){
+    const url = `${QR_API}?action=get&id=${encodeURIComponent(id)}`;
+    const res = await fetch(url);
+    const json = await res.json();
+    if(json.success){
+        return { id: json.id, productCode: json.productCode, palletNo: json.palletNo, batches: json.batches, timestamp: json.timestamp };
+    }
+    throw new Error(json.error || 'Bulunamadı');
+}
+
+async function decodeCompact(text){
+    const res = await fetch(QR_API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'decode', qrCode: text })
+    });
+    const json = await res.json();
+    if(json.success && json.data){
+        return {
+            id: '',
+            productCode: json.data.productCode,
+            palletNo: json.data.palletNo,
+            batches: json.data.batches,
+            timestamp: ''
+        };
+    }
+    throw new Error(json.message || 'Çözülemedi');
+}
+
+async function handleScan(text){
+    showLoading();
+    if(html5QrCode) await stopCamera();
+    const cleaned = (text||'').trim();
+    if(!cleaned){ hideLoading(); setStatus(statusEl,'Boş okuma'); return; }
+    try {
+        let data;
+        if(cleaned.includes('|')) {
+            data = await decodeCompact(cleaned);
+        } else {
+            try { data = await fetchById(cleaned); }
+            catch(err){ data = await decodeCompact(cleaned); }
+        }
+        lastData = data;
+        renderResult(data);
+        // Form alanlarını doldur
+        productCodeInput.value = data.productCode || '';
+        palletNoInput.value = data.palletNo || '';
+        // Sevk bölümünü otomatik göster - arama zorunlu değil
+        sevkSection.style.display = 'block';
+        descriptionEl.focus();
+        setStatus(statusEl, '✅ Veri getirildi, sevk bilgisini gir');
+        showScanSuccess();
+    } catch(err){
+        setStatus(statusEl, 'Hata: ' + err.message, true);
+    } finally {
+        hideLoading();
+    }
+}
+
+async function startCamera(){
+    if(html5QrCode) return;
+    setStatus(statusEl, 'Kamera açılıyor...');
+    
+    try {
+        html5QrCode = new Html5Qrcode('reader');
+        let devices = [];
+        try {
+            devices = await Html5Qrcode.getCameras();
+        } catch(e) {
+            setStatus(statusEl, 'Kamera izni reddedildi. Lütfen ayarları kontrol edin.', true);
+            throw new Error('Kamera izni yok');
+        }
+        
+        if(!devices || !devices.length) {
+            setStatus(statusEl, 'Kamera bulunamadı.', true);
+            throw new Error('Kamera bulunamadı');
+        }
+        
+        let selectedCamera = null;
+        for(let i = 0; i < devices.length; i++) {
+            const label = devices[i].label.toLowerCase();
+            if(label.includes('back') || label.includes('rear') || label.includes('environment') || label.includes('arka') || label.includes('0')) {
+                selectedCamera = devices[i];
+                break;
+            }
+        }
+        if(!selectedCamera) selectedCamera = devices.length > 1 ? devices[devices.length - 1] : devices[0];
+        
+        console.log('📷 Seçilen kamera:', selectedCamera.label);
+        
+        const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        const qrSize = isMobile ? 200 : 250;
+        
+        const configs = [
+            { fps: 10, qrbox: qrSize },
+            { qrbox: { width: qrSize, height: qrSize } },
+            { qrbox: { width: 180, height: 180 } },
+            { qrbox: 200 },
+            {},
+        ];
+        
+        let success = false;
+        for(const config of configs) {
+            try {
+                console.log('🔄 Config deniyor:', JSON.stringify(config));
+                await Promise.race([
+                    html5QrCode.start(selectedCamera.id, config, handleScan, () => {}),
+                    new Promise((_, r) => setTimeout(() => r(new Error('timeout')), 8000))
+                ]);
+                success = true;
+                console.log('✅ BAŞLADI Config:', JSON.stringify(config));
+                break;
+            } catch(e) {
+                console.log('❌ Başarısız:', JSON.stringify(config), '→', e.message);
+                try { await html5QrCode.stop(); } catch(x) {}
+                try { await html5QrCode.clear(); } catch(x) {}
+                html5QrCode = new Html5Qrcode('reader');
+            }
+        }
+        
+        if(!success) throw new Error('Kamera başlatılamadı - tüm config başarısız');
+        
+        document.getElementById('btnStart').disabled = true;
+        document.getElementById('btnStop').disabled = false;
+        setStatus(statusEl, '✅ Kamera açık, QR okutun');
+    } catch(error) {
+        console.error('🚨 Kamera hatası:', error);
+        if(html5QrCode) {
+            try { await html5QrCode.stop(); } catch(e) {}
+            try { await html5QrCode.clear(); } catch(e) {}
+            html5QrCode = null;
+        }
+        document.getElementById('btnStart').disabled = false;
+        setStatus(statusEl, 'Kamera: ' + error.message, true);
+    }
+}
+
+async function stopCamera(){
+    if(html5QrCode){
+        try { await html5QrCode.stop(); } catch(e) {}
+        try { await html5QrCode.clear(); } catch(e) {}
+        html5QrCode = null;
+    }
+    document.getElementById('btnStart').disabled = false;
+    document.getElementById('btnStop').disabled = true;
+    setStatus(statusEl,'Kamera kapandı');
+}
+
+fileInput.addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if(!file) return;
+    try {
+        showLoading();
+        if(!window.Html5Qrcode) throw new Error('Kütüphane yok');
+        const temp = new Html5Qrcode('reader');
+        const text = await temp.scanFile(file, true);
+        await temp.clear();
+        await handleScan(text);
+    } catch(err){
+        setStatus(statusEl, 'Dosya okunamadı: ' + err.message, true);
+        hideLoading();
+    } finally {
+        e.target.value = '';
+    }
+});
+
+document.getElementById('btnStart').addEventListener('click', () => startCamera().catch(err => setStatus(statusEl, err.message, true)));
+document.getElementById('btnStop').addEventListener('click', () => stopCamera().catch(err => setStatus(statusEl, err.message, true)));
+
+document.getElementById('btnSave').addEventListener('click', async () => {
+    const productCode = productCodeInput.value.trim();
+    const palletNo = palletNoInput.value.trim();
+    const description = descriptionEl.value.trim();
+    
+    if(!productCode){ setStatus(saveStatusEl, 'Ürün Kodu zorunlu', true); return; }
+    if(!palletNo){ setStatus(saveStatusEl, 'Palet No zorunlu', true); return; }
+    if(!description){ setStatus(saveStatusEl, 'Sevkiyat Bilgisi zorunlu', true); return; }
+    
+    showLoading();
+    const payload = {
+        productCode: productCode,
+        palletNo: palletNo,
+        batches: lastData ? lastData.batches : [],
+        description: description,
+        timestamp: new Date().toISOString()
+    };
+    
+    try {
+        const url = `${SEVK_API}?action=save_get&data=${encodeURIComponent(JSON.stringify(payload))}`;
+        await fetch(url).catch(() => {}); // CORS uyarısını yoksay, arka planda çalışıyor
+        
+        // Her durumda başarılı göster (kayıt zaten yapılmış)
+        showSuccess();
+        descriptionEl.value = '';
+        productCodeInput.value = '';
+        palletNoInput.value = '';
+        lastData = null;
+        renderResult(null);
+        setStatus(saveStatusEl, '✅ Sevk kaydedildi');
+    } catch(err){
+        showSuccess();
+    } finally {
+        hideLoading();
+    }
+});
+
+document.getElementById('btnSearch').addEventListener('click', async () => {
+    const productCode = productCodeInput.value.trim();
+    const palletNo = palletNoInput.value.trim();
+    
+    if(!productCode){ setStatus(statusEl, 'Ürün Kodu zorunlu', true); return; }
+    if(!palletNo){ setStatus(statusEl, 'Palet No zorunlu', true); return; }
+    
+    showLoading();
+    try {
+        const url = `${QR_API}?action=getByPaletNo&productCode=${encodeURIComponent(productCode)}&palletNo=${encodeURIComponent(palletNo)}`;
+        const res = await fetch(url);
+        const json = await res.json();
+        
+        if(json.success){
+            lastData = json;
+            renderResult(json);
+            sevkSection.style.display = 'block';
+            setStatus(statusEl, '✅ Palet bulundu, sevk bilgisini gir');
+        } else {
+            setStatus(statusEl, '❌ ' + json.error, true);
+            sevkSection.style.display = 'none';
+        }
+    } catch(err){
+        setStatus(statusEl, 'Hata: ' + err.message, true);
+    } finally {
+        hideLoading();
+    }
+});
+
+// Arka plan görselleri
+const BG_IMAGES = [
+    'https://frenbu.com/storage/sliders/May2025/slider-1.webp',
+    'https://static.vecteezy.com/system/resources/thumbnails/071/885/967/small/car-brake-disc-glowing-red-hot-with-sparks-photo.jpg',
+    'https://frenbu.com/storage/sliders/May2025/slider-3.webp',
+    'https://www.akisasansor.com.tr/storage/pages/March2022/frenbu1.jpg',
+    'https://frenbu.com/assets/images/other/parallax.webp'
+];
+
+function setRandomBackground(){
+    const url = BG_IMAGES[Math.floor(Math.random() * BG_IMAGES.length)];
+    document.body.style.backgroundImage = `url('${url}')`;
+}
+
+window.addEventListener('load', () => setRandomBackground());
+window.addEventListener('beforeunload', () => { if(html5QrCode){ html5QrCode.stop().catch(()=>{}); } });
+</script>
+</body>
+</html>

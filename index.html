@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FRENBU - Palet İzlenebilirlik Sistemi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Arial', 'Helvetica', sans-serif;
+            line-height: 1.6;
+            color: #ffffff;
+            background-color: #1a1a1a; /* image set dynamically via JS */
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        header {
+            background: rgba(20, 20, 20, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 1.25rem 1rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+            position: relative;
+            z-index: 10;
+        }
+
+        .brand {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0 0.5rem;
+        }
+
+        .brand-logo {
+            height: 42px;
+            width: auto;
+            display: block;
+            filter: drop-shadow(0 2px 6px rgba(0,0,0,0.35));
+        }
+
+        .brand-titles {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.15;
+        }
+
+        .brand-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: #ffffff;
+        }
+
+        .brand-subtitle {
+            font-size: 0.9rem;
+            font-weight: 400;
+            letter-spacing: 0.3px;
+            color: #d1d5db;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            position: relative;
+            z-index: 5;
+        }
+
+        .section-box {
+            background: rgba(30, 30, 30, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #dc2626, #ef4444, #dc2626);
+        }
+
+        .section-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.15) inset;
+        }
+
+        .section-box h2 {
+            color: #ffffff;
+            margin-bottom: 2rem;
+            font-size: 1.8rem;
+            font-weight: 700;
+            border-bottom: 2px solid rgba(59, 130, 246, 0.3);
+            padding-bottom: 1rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Palet İzlenebilirlik Bölümü */
+        .tracking-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .top-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .info-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .info-group label {
+            font-weight: 600;
+            color: #d1d5db;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .info-group .value {
+            background-color: rgba(40, 40, 40, 0.8);
+            padding: 0.8rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 1rem;
+            color: #f3f4f6;
+        }
+
+        .value-input {
+            background: rgba(40, 40, 40, 0.8);
+            padding: 0.6rem;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            font-size: 0.95rem;
+            color: #ffffff;
+            width: 100%;
+            font-family: 'Segoe UI', 'Arial', 'Helvetica', sans-serif;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .value-input:focus {
+            outline: none;
+            border-color: #dc2626;
+            background: rgba(50, 50, 50, 0.9);
+            box-shadow: 0 0 20px rgba(220, 38, 38, 0.3);
+        }
+
+        .pallet-input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            align-items: center;
+            width: 100%;
+        }
+
+        .pallet-prefix {
+            background: rgba(60, 60, 60, 0.6);
+            padding: 0.6rem;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            color: #e5e7eb;
+            font-family: 'Segoe UI', 'Arial', 'Helvetica', sans-serif;
+            font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            flex-shrink: 0;
+            text-align: center;
+        }
+
+        .pallet-number {
+            background: rgba(40, 40, 40, 0.8);
+            padding: 0.6rem;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            font-size: 0.95rem;
+            color: #ffffff;
+            width: 100%;
+            font-family: 'Segoe UI', 'Arial', 'Helvetica', sans-serif;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .pallet-number:focus {
+            outline: none;
+            border-color: #dc2626;
+            background: rgba(50, 50, 50, 0.9);
+            box-shadow: 0 0 20px rgba(220, 38, 38, 0.3);
+        }
+
+        .batch-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .batch-item {
+            display: grid;
+            grid-template-columns: auto 1fr auto 120px auto;
+            gap: 0.5rem;
+            align-items: center;
+            padding: 1rem;
+            background: rgba(40, 40, 40, 0.6);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .batch-item:hover {
+            background: rgba(50, 50, 50, 0.8);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        .batch-label {
+            font-weight: 600;
+            color: #9ca3af;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .batch-input-group {
+            display: flex;
+            gap: 0.3rem;
+            align-items: center;
+        }
+
+        .batch-part {
+            background: rgba(40, 40, 40, 0.8);
+            padding: 0.6rem;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-align: center;
+            font-family: 'Segoe UI', 'Arial', 'Helvetica', sans-serif;
+            color: #ffffff;
+            transition: all 0.3s ease;
+        }
+
+        .batch-part-fixed {
+            background: rgba(60, 60, 60, 0.6);
+            color: #d1d5db;
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        select.batch-part {
+            cursor: pointer;
+            padding: 0.6rem 0.3rem;
+        }
+
+        select.batch-part option {
+            background-color: #2d2d2d;
+            color: #ffffff;
+            padding: 0.5rem;
+            text-align: center;
+        }
+
+        .batch-part-num {
+            width: 50px;
+        }
+
+        .batch-part-letter {
+            width: 60px;
+            text-transform: uppercase;
+        }
+
+        .batch-part-day {
+            width: 60px;
+        }
+        
+        select.batch-part-letter {
+            width: 60px;
+            text-align: center;
+            text-align-last: center;
+        }
+
+        .batch-part:focus {
+            outline: none;
+            border-color: #dc2626;
+            background: rgba(50, 50, 50, 0.9);
+            box-shadow: 0 0 15px rgba(220, 38, 38, 0.3);
+        }
+
+        .quantity-input {
+            width: 120px;
+            background: rgba(40, 40, 40, 0.8);
+            padding: 0.6rem;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-align: center;
+            color: #ffffff;
+            transition: all 0.3s ease;
+        }
+
+        .quantity-input:focus {
+            outline: none;
+            border-color: #dc2626;
+            background: rgba(50, 50, 50, 0.9);
+            box-shadow: 0 0 15px rgba(220, 38, 38, 0.3);
+        }
+
+        .btn-remove {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-remove:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+            padding: 0.8rem 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.4);
+        }
+
+        .btn-generate-qr {
+            background: linear-gradient(135deg, #ffffff, #e5e7eb);
+            color: #1a1a1a;
+            box-shadow: 0 4px 12px rgba(255, 255, 255, 0.2);
+            font-size: 1rem;
+            padding: 1rem 2rem;
+        }
+
+        .btn-generate-qr:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 255, 255, 0.3);
+            background: linear-gradient(135deg, #f9fafb, #d1d5db);
+        }
+
+        .button-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn-download-small,
+        .btn-print-small {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem;
+            padding: 0.8rem 1rem;
+            font-size: 1.3rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            min-width: 70px;
+        }
+
+        .btn-download-small .btn-label,
+        .btn-print-small .btn-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            line-height: 1;
+        }
+
+        .btn-download-small {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+        }
+
+        .btn-download-small:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.5);
+        }
+
+        .btn-print-small {
+            background: linear-gradient(135deg, #4b5563, #374151);
+        }
+
+        .btn-print-small:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(75, 85, 99, 0.5);
+        }
+
+
+
+        /* QR Okutma Bölümü */
+        .qr-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .qr-display {
+            width: 100%;
+            max-width: 400px;
+            min-height: 400px;
+            background: rgba(20, 20, 20, 0.9);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 60px rgba(40, 40, 40, 0.3) inset;
+            padding: 2rem;
+        }
+
+        #qrCodeContainer {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            display: none;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        #qrCodeContainer.show {
+            display: block;
+        }
+
+        .qr-scanner {
+            width: 100%;
+            max-width: 400px;
+            aspect-ratio: 1;
+            background: rgba(20, 20, 20, 0.9);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 60px rgba(40, 40, 40, 0.3) inset;
+        }
+
+        .scanner-frame {
+            width: 80%;
+            height: 80%;
+            border: 3px solid #e5e7eb;
+            border-radius: 12px;
+            position: relative;
+            box-shadow: 0 0 30px rgba(229, 231, 235, 0.3);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 30px rgba(229, 231, 235, 0.3); }
+            50% { box-shadow: 0 0 50px rgba(220, 38, 38, 0.4); }
+        }
+
+        .scanner-corner {
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            border: 4px solid #f3f4f6;
+        }
+
+        .corner-tl { top: -2px; left: -2px; border-right: none; border-bottom: none; }
+        .corner-tr { top: -2px; right: -2px; border-left: none; border-bottom: none; }
+        .corner-bl { bottom: -2px; left: -2px; border-right: none; border-top: none; }
+        .corner-br { bottom: -2px; right: -2px; border-left: none; border-top: none; }
+
+        .qr-buttons {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 1.2rem 2.5rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+            border: 1px solid rgba(220, 38, 38, 0.5);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(220, 38, 38, 0.5);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #4b5563, #374151);
+            color: white;
+            border: 1px solid rgba(75, 85, 99, 0.5);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(75, 85, 99, 0.5);
+        }
+
+        .qr-result {
+            width: 100%;
+            padding: 1.2rem;
+            background: rgba(220, 38, 38, 0.15);
+            border: 2px solid #dc2626;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 700;
+            color: #ef4444;
+            display: none;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(220, 38, 38, 0.3);
+        }
+
+        .qr-result.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .success-notification { position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); background:linear-gradient(135deg, #10b981, #059669); color:#fff; padding:2rem 3rem; border-radius:16px; box-shadow:0 20px 60px rgba(0,0,0,0.6); z-index:10000; display:none; flex-direction:column; align-items:center; gap:1rem; animation:successSlideIn 0.3s ease; }
+        .success-notification.active { display:flex; }
+        .success-icon { font-size:3rem; }
+        .success-text { font-size:1.3rem; font-weight:700; letter-spacing:0.5px; }
+        @keyframes successSlideIn { from { opacity:0; transform:translate(-50%, -50%) scale(0.8); } to { opacity:1; transform:translate(-50%, -50%) scale(1); } }
+
+        .alert-modal { position:fixed; inset:0; background:rgba(0,0,0,0.6); display:none; align-items:center; justify-content:center; z-index:10001; padding:1rem; }
+        .alert-modal.active { display:flex; }
+        .alert-box { background:linear-gradient(145deg, #1f2937, #111827); border:1px solid rgba(248,113,113,0.4); color:#fee2e2; border-radius:14px; padding:1.25rem 1.5rem; box-shadow:0 24px 64px rgba(0,0,0,0.65), 0 0 0 1px rgba(248,113,113,0.25); max-width:420px; width:100%; position:relative; }
+        .alert-title { font-size:1.05rem; font-weight:800; letter-spacing:0.4px; margin-bottom:0.35rem; color:#fecdd3; display:flex; align-items:center; gap:0.5rem; }
+        .alert-message { font-weight:600; color:#ffe4e6; line-height:1.5; }
+        .alert-close { position:absolute; top:0.6rem; right:0.6rem; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.15); color:#fecdd3; border-radius:8px; width:32px; height:32px; cursor:pointer; font-size:1rem; display:flex; align-items:center; justify-content:center; transition:0.2s ease; }
+        .alert-close:hover { background:rgba(248,113,113,0.1); border-color:rgba(248,113,113,0.35); }
+
+        .loading-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:9999; align-items:center; justify-content:center; }
+        .loading-overlay.active { display:flex; }
+        .spinner { border:4px solid rgba(255,255,255,0.2); border-top:4px solid #10b981; border-radius:50%; width:50px; height:50px; animation:spin 0.8s linear infinite; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+        .loading-text { color:#fff; margin-top:1rem; font-weight:700; font-size:1.1rem; }
+
+        @media (max-width: 968px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Mobile optimizations */
+        @media (max-width: 768px) {
+            header { padding: 0.9rem 0.75rem; }
+            .brand { gap: 0.75rem; }
+            .brand-logo { height: 36px; }
+            .brand-title { font-size: 1rem; }
+            .brand-subtitle { font-size: 0.8rem; }
+
+            .container { margin: 1rem auto; gap: 1rem; padding: 0 0.75rem; }
+            .section-box { padding: 1.25rem; border-radius: 16px; }
+            .section-box h2 { font-size: 1.2rem; margin-bottom: 1rem; }
+
+            .top-row { grid-template-columns: 1fr; gap: 1rem; }
+            .value-input { font-size: 0.95rem; padding: 0.55rem; }
+            .pallet-prefix, .pallet-number { font-size: 0.95rem; padding: 0.55rem; }
+
+            .batch-item { grid-template-columns: auto 1fr auto; gap: 0.5rem; padding: 0.85rem; align-items: center; }
+            .batch-label { font-size: 0.8rem; white-space: nowrap; }
+            .batch-input-group { flex-wrap: wrap; }
+            .batch-part { font-size: 0.9rem; padding: 0.5rem; }
+            .batch-part-num { width: 45px; }
+            .batch-part-letter { width: 60px; }
+            .batch-part-day { width: 55px; }
+            .quantity-input { width: 80px; }
+            .btn-remove { width: 80px; padding: 0.5rem; font-size: 0.75rem; }
+
+            .button-row { flex-direction: column; align-items: stretch; gap: 0.5rem; }
+            .btn, .btn-add, .btn-generate-qr { width: 100%; padding: 0.7rem; font-size: 0.95rem; }
+            
+            .qr-display { flex-direction: column; gap: 1rem; }
+            #qrCodeContainer { padding: 0.75rem; }
+            .qr-buttons { gap: 0.5rem; flex-direction: column; }
+            .btn-download-small, .btn-print-small { width: 100%; }
+        }
+
+        @media (max-width: 640px) {
+            header { padding: 1rem 0.75rem; }
+            .brand { gap: 0.75rem; flex-wrap: wrap; }
+            .brand-logo { height: 36px; }
+            .brand-titles { flex: 1; }
+            .brand-title { font-size: 0.95rem; }
+            .brand-subtitle { font-size: 0.75rem; }
+            .nav { gap: 0.35rem; width: 100%; margin-left: 0; margin-top: 0.5rem; flex-wrap: wrap; }
+            .nav a { padding: 0.35rem 0.6rem; font-size: 0.85rem; }
+            
+            .container { margin: 1.5rem auto; padding: 0 1rem; gap: 0.75rem; }
+            .section-box { padding: 1.1rem; border-radius: 12px; }
+            .section-box h2 { font-size: 1.05rem; margin-bottom: 0.75rem; }
+            
+            .top-row { gap: 0.6rem; }
+            .info-group { gap: 0.35rem; }
+            .info-group label { font-size: 0.85rem; }
+            .value-input, .pallet-number { font-size: 0.9rem; padding: 0.6rem; }
+            .pallet-prefix { font-size: 0.85rem; padding: 0.6rem; }
+            .pallet-input-group { gap: 0.35rem; }
+            
+            .batch-item { grid-template-columns: 1fr; gap: 0.5rem; padding: 0.85rem; }
+            .batch-label { font-size: 0.8rem; }
+            .batch-input-group { flex-direction: column; }
+            .batch-part { font-size: 0.85rem; padding: 0.5rem; }
+            .batch-part-num, .batch-part-letter, .batch-part-day { width: 100%; }
+            .quantity-input { width: 100%; padding: 0.5rem; font-size: 0.85rem; }
+            .btn-remove { width: 100%; padding: 0.5rem; font-size: 0.75rem; }
+            
+            .button-row { gap: 0.5rem; }
+            .btn, .btn-add, .btn-generate-qr { padding: 0.7rem; font-size: 0.9rem; width: 100%; }
+            
+            #qrResultArea { margin-top: 1rem; padding-top: 1rem; }
+            #qrStatus { font-size: 0.85rem; }
+            .qr-display { gap: 0.85rem; }
+            #qrCodeContainer { padding: 0.6rem; max-width: 280px; margin: 0 auto; }
+            .qr-buttons { gap: 0.5rem; flex-direction: column; }
+            .btn-download-small, .btn-print-small { width: 100%; padding: 0.6rem; font-size: 0.8rem; }
+        }
+
+        @media (max-width: 480px) {
+            header { padding: 0.7rem 0.5rem; }
+            .brand { gap: 0.5rem; flex-wrap: wrap; }
+            .brand-logo { height: 30px; }
+            .brand-titles { flex: 1; }
+            .brand-title { font-size: 0.85rem; }
+            .brand-subtitle { font-size: 0.7rem; }
+            .nav { gap: 0.25rem; width: 100%; margin-left: 0; margin-top: 0.5rem; flex-wrap: wrap; }
+            .nav a { padding: 0.25rem 0.4rem; font-size: 0.7rem; }
+            
+            .container { margin: 0.75rem auto; padding: 0 0.5rem; gap: 0.5rem; }
+            .section-box { padding: 0.9rem; border-radius: 10px; }
+            .section-box h2 { font-size: 1rem; margin-bottom: 0.6rem; }
+            
+            .top-row { gap: 0.5rem; }
+            .info-group { gap: 0.3rem; }
+            .info-group label { font-size: 0.8rem; }
+            .value-input, .pallet-number { font-size: 0.85rem; padding: 0.5rem; }
+            .pallet-prefix { font-size: 0.8rem; padding: 0.5rem; }
+            .pallet-input-group { gap: 0.3rem; }
+            
+            .batch-item { grid-template-columns: 1fr; gap: 0.4rem; padding: 0.75rem; }
+            .batch-label { font-size: 0.75rem; }
+            .batch-input-group { flex-direction: column; }
+            .batch-part { font-size: 0.8rem; padding: 0.45rem; }
+            .batch-part-num, .batch-part-letter, .batch-part-day { width: 100%; }
+            .quantity-input { width: 100%; padding: 0.45rem; font-size: 0.8rem; }
+            .btn-remove { width: 100%; padding: 0.45rem; font-size: 0.7rem; }
+            
+            .button-row { gap: 0.4rem; }
+            .btn, .btn-add, .btn-generate-qr { padding: 0.6rem; font-size: 0.85rem; }
+            
+            #qrResultArea { margin-top: 1rem; padding-top: 1rem; }
+            #qrStatus { font-size: 0.8rem; }
+            .qr-display { gap: 0.75rem; }
+            #qrCodeContainer { padding: 0.5rem; max-width: 220px; margin: 0 auto; }
+            .qr-buttons { gap: 0.4rem; flex-direction: column; }
+            .btn-download-small, .btn-print-small { width: 100%; padding: 0.5rem; font-size: 0.75rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-overlay" id="loadingOverlay">
+        <div style="display: flex; flex-direction: column; align-items: center;">
+            <div class="spinner"></div>
+            <div class="loading-text">Yükleniyor...</div>
+        </div>
+    </div>
+
+    <div class="success-notification" id="successNotification">
+        <div class="success-icon">✓</div>
+        <div class="success-text" id="successText">Başarı İle Oluşturuldu</div>
+    </div>
+
+    <div class="alert-modal" id="alertModal" role="alertdialog" aria-modal="true" aria-labelledby="alertTitle" style="display:none;">
+        <div class="alert-box">
+            <button class="alert-close" id="alertClose" aria-label="Kapat">×</button>
+            <div class="alert-title" id="alertTitle">Uyarı</div>
+            <div class="alert-message" id="alertMessage"></div>
+        </div>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div class="alert-modal" id="confirmModal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" style="display:none;">
+        <div class="alert-box">
+            <div class="alert-title" id="confirmTitle">Onay Gerekli</div>
+            <div class="alert-message" id="confirmMessage" style="margin-bottom: 20px;"></div>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button id="confirmYesBtn" style="padding: 0.5rem 1.5rem; background: #16a34a; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Evet</button>
+                <button id="confirmNoBtn" style="padding: 0.5rem 1.5rem; background: #dc2626; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Hayır</button>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <div class="brand">
+            <a href="https://frenbu.com/tr" target="_blank" rel="noopener noreferrer" title="FRENBU" aria-label="FRENBU ana site">
+                <img class="brand-logo" src="https://frenbu.com/storage/settings/May2025/mbnWZ9Pbiryq4ZXcBIep.svg" alt="FRENBU" />
+            </a>
+            <div class="brand-titles">
+                <div class="brand-title">Palet İzlenebilirlik Sistemi</div>
+                <div class="brand-subtitle">Pallet Traceability System</div>
+            </div>
+            <a href="scan.html" style="margin-left: auto; padding: 0.75rem 1.5rem; background: linear-gradient(135deg, #dc2626, #ef4444); color: white; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 0.95rem; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 20px rgba(220, 38, 38, 0.5)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(220, 38, 38, 0.3)';" title="Tarama sayfasına git">📷 Tara</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Palet İzlenebilirlik Bölümü -->
+        <div class="section-box">
+            <h2>Palet İzlenebilirlik</h2>
+            <div class="tracking-section">
+                <div class="top-row">
+                    <div class="info-group">
+                        <label>Ürün Kodu:</label>
+                        <input type="text" id="productCode" class="value-input" maxlength="7" value="6312011">
+                    </div>
+                    
+                    <div class="info-group">
+                        <label>Palet No:</label>
+                        <div class="pallet-input-group">
+                            <div class="pallet-prefix" id="palletPrefix">33025C-</div>
+                            <input type="text" id="palletNumber" class="pallet-number" maxlength="2" placeholder="#">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="batch-list" id="batchList">
+                    <!-- Şarj numaraları buraya eklenecek -->
+                </div>
+                
+                <div class="button-row">
+                    <button class="btn btn-generate-qr" onclick="generateQRCode()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right: 0.5rem; vertical-align: middle;">
+                            <rect x="3" y="3" width="7" height="7"/>
+                            <rect x="14" y="3" width="7" height="7"/>
+                            <rect x="3" y="14" width="7" height="7"/>
+                            <rect x="17" y="17" width="4" height="4"/>
+                        </svg>
+                        QR KOD OLUŞTUR
+                    </button>
+                    <button class="btn btn-add" onclick="addBatch()">+ Yeni Şarj</button>
+                </div>
+                
+                <!-- QR Kod Sonuç Alanı -->
+                <div id="qrResultArea" style="display: none; margin-top: 2rem; padding-top: 2rem; border-top: 2px solid rgba(255, 255, 255, 0.1);">
+                    <div id="qrStatus" style="text-align:center; color:#9ca3af; margin-bottom: 1rem; font-size: 0.95rem;"></div>
+                    <div style="display: flex; gap: 1rem; align-items: center; justify-content: center;">
+                        <div id="qrCodeContainer" style="background: white; padding: 1rem; border-radius: 8px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);"></div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button class="btn btn-download-small" onclick="downloadQRCode()" title="QR Kodu İndir" aria-label="QR Kodu İndir">
+                                <span style="font-size: 1.3rem;">💾</span>
+                                <span class="btn-label">İndir</span>
+                            </button>
+                            <button class="btn btn-print-small" onclick="printQRCode()" title="Yazdır" aria-label="Yazdır">
+                                <span style="font-size: 1.3rem;">🖨️</span>
+                                <span class="btn-label">Yazdır</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+           // Apps Script API URL (tek yerde tanımlı)
+           const GS_URL = 'https://script.google.com/macros/s/AKfycbyVIZxQdCHQ-rzevWsDAuFYl11GlkzM4OIXqapQF_yD9nDF8YnEZGxl7BG5vl6tz2Nd/exec';
+
+        // Arka plan görselleri (sayfa her yenilendiğinde rastgele seçilecek)
+        const BG_IMAGES = [
+            'https://frenbu.com/storage/sliders/May2025/slider-2.webp',
+            'https://frenbu.com/storage/sliders/May2025/slider-1.webp',
+            'https://static.vecteezy.com/system/resources/thumbnails/071/885/967/small/car-brake-disc-glowing-red-hot-with-sparks-photo.jpg',
+            'https://frenbu.com/storage/sliders/May2025/slider-3.webp',
+            'https://www.akisasansor.com.tr/storage/pages/March2022/frenbu1.jpg',
+            'https://frenbu.com/assets/images/other/parallax.webp'
+        ];
+
+        function setRandomBackground(){
+            const url = BG_IMAGES[Math.floor(Math.random() * BG_IMAGES.length)];
+            document.body.style.backgroundImage = `url('${url}')`;
+        }
+
+            // Uyarı modali
+            const alertModal = document.getElementById('alertModal');
+            const alertMessageEl = document.getElementById('alertMessage');
+            const alertCloseBtn = document.getElementById('alertClose');
+
+            function showAlert(message){
+                if(alertMessageEl){ alertMessageEl.textContent = message; }
+                if(alertModal){
+                    alertModal.style.display = 'flex';
+                    alertModal.classList.add('active');
+                }
+            }
+
+            function hideAlert(){
+                if(alertModal){
+                    alertModal.classList.remove('active');
+                    setTimeout(() => { alertModal.style.display = 'none'; }, 160);
+                }
+            }
+
+            if(alertCloseBtn){ alertCloseBtn.addEventListener('click', hideAlert); }
+            if(alertModal){ alertModal.addEventListener('click', (e) => { if(e.target === alertModal) hideAlert(); }); }
+
+            // Custom Confirm Modalı
+            function showConfirm(message) {
+                return new Promise((resolve) => {
+                    const confirmModal = document.getElementById('confirmModal');
+                    const confirmMessageEl = document.getElementById('confirmMessage');
+                    const confirmYesBtn = document.getElementById('confirmYesBtn');
+                    const confirmNoBtn = document.getElementById('confirmNoBtn');
+
+                    if (confirmMessageEl) confirmMessageEl.textContent = message;
+                    if (confirmModal) {
+                        confirmModal.style.display = 'flex';
+                        confirmModal.classList.add('active');
+                    }
+
+                    const closeConfirm = (result) => {
+                        if (confirmModal) {
+                            confirmModal.classList.remove('active');
+                            setTimeout(() => { confirmModal.style.display = 'none'; }, 160);
+                        }
+                        confirmYesBtn.removeEventListener('click', yesHandler);
+                        confirmNoBtn.removeEventListener('click', noHandler);
+                        resolve(result);
+                    };
+
+                    const yesHandler = () => closeConfirm(true);
+                    const noHandler = () => closeConfirm(false);
+
+                    confirmYesBtn.addEventListener('click', yesHandler);
+                    confirmNoBtn.addEventListener('click', noHandler);
+                });
+            }
+
+        // Ürün kodu input kontrolü
+        const productCodeInput = document.getElementById('productCode');
+        
+        productCodeInput.addEventListener('input', function(e) {
+            // Sadece rakam girilmesine izin ver
+            this.value = this.value.replace(/[^0-9]/g, '');
+            
+            // 7 haneden fazla olmasını engelle
+            if (this.value.length > 7) {
+                this.value = this.value.slice(0, 7);
+            }
+        });
+
+        // Palet numarası otomatik prefix oluşturma
+        function generatePalletPrefix() {
+            const now = new Date();
+            
+            // Yılın gününü hesapla (1-366)
+            const start = new Date(now.getFullYear(), 0, 0);
+            const diff = now - start;
+            const oneDay = 1000 * 60 * 60 * 24;
+            const dayOfYear = Math.floor(diff / oneDay);
+            
+            // Son 2 basamak yıl
+            const year = now.getFullYear().toString().slice(-2);
+            
+            // Vardiya hesapla (A: 00-08, B: 08-16, C: 16-24)
+            const hour = now.getHours();
+            let shift;
+            if (hour >= 0 && hour < 8) {
+                shift = 'A';
+            } else if (hour >= 8 && hour < 16) {
+                shift = 'B';
+            } else {
+                shift = 'C';
+            }
+            
+            // Format: günYılVardiya- (örnek: 32625C-)
+            return `${dayOfYear}${year}${shift}-`;
+        }
+
+        // Sayfa yüklendiğinde prefix'i ayarla
+        document.getElementById('palletPrefix').textContent = generatePalletPrefix();
+
+        // Palet numarası input kontrolü
+        const palletNumberInput = document.getElementById('palletNumber');
+        
+        palletNumberInput.addEventListener('input', function(e) {
+            // Sadece rakam girilmesine izin ver
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+
+        // Şarj numarası yönetimi
+        let batchCounter = 0;
+        
+        function getDayOfYear() {
+            const now = new Date();
+            const start = new Date(now.getFullYear(), 0, 0);
+            const diff = now - start;
+            const oneDay = 1000 * 60 * 60 * 24;
+            return Math.floor(diff / oneDay).toString().padStart(3, '0');
+        }
+
+        function addBatch() {
+            batchCounter++;
+            const dayOfYear = getDayOfYear();
+            const currentYear = new Date().getFullYear().toString().slice(-2); // Yılın son iki hanesi
+            
+            const batchItem = document.createElement('div');
+            batchItem.className = 'batch-item';
+            batchItem.id = `batch-${batchCounter}`;
+            
+            batchItem.innerHTML = `
+                <span class="batch-label">Şarj No:</span>
+                <div class="batch-input-group">
+                    <input type="text" class="batch-part batch-part-num" maxlength="2" value="${currentYear}" oninput="validateBatchNumber(this)" onblur="checkDuplicateBatch()">
+                    <select class="batch-part batch-part-letter" onchange="checkDuplicateBatch()">
+                        <option value="F" selected>F</option>
+                        <option value="A">A</option>
+                    </select>
+                    <input type="text" class="batch-part batch-part-day" maxlength="3" value="${dayOfYear}" oninput="validateBatchDay(this)" onblur="checkDuplicateBatch()">
+                    <input type="text" class="batch-part batch-part-letter" maxlength="2" placeholder="C / CV" oninput="validateBatchLetterInput(this)" onblur="checkDuplicateBatch()">
+                </div>
+                <span class="batch-label">Adet:</span>
+                <input type="number" class="quantity-input" min="1" placeholder="0" value="1">
+                <button class="btn-remove" onclick="removeBatch(${batchCounter})">Sil</button>
+            `;
+            
+            batchList.appendChild(batchItem);
+        }
+        
+        function checkDuplicateBatch() {
+            // Artık alert göstermiyor, sadece QR oluşturma sırasında kontrol ediliyor
+        }
+
+        function removeBatch(id) {
+            const batchItem = document.getElementById(`batch-${id}`);
+            if (batchItem) {
+                batchItem.remove();
+            }
+        }
+
+        function validateBatchNumber(input) {
+            // Sadece rakam
+            input.value = input.value.replace(/[^0-9]/g, '');
+            if (input.value.length > 2) {
+                input.value = input.value.slice(0, 2);
+            }
+        }
+
+        function validateBatchDay(input) {
+            // Sadece rakam, 1-366 arası
+            input.value = input.value.replace(/[^0-9]/g, '');
+            let day = parseInt(input.value);
+            if (day > 366) {
+                input.value = '366';
+            }
+            if (input.value.length > 3) {
+                input.value = input.value.slice(0, 3);
+            }
+        }
+
+        function validateBatchLetterInput(input) {
+            // Sadece İngilizce harfler (ü ö ş ç ı yok)
+            input.value = input.value.replace(/[^A-Za-z]/g, '').toUpperCase();
+            if (input.value.length > 2) {
+                input.value = input.value.slice(0, 2);
+            }
+        }
+
+        // Sayfa yüklendiğinde arka planı ayarla ve bir şarj ekle
+        window.addEventListener('load', function() {
+            setRandomBackground();
+            addBatch();
+        });
+
+        // Kompakt kodlama sistemi
+        let lastQRCodeURL = null;
+        let lastPalletNo = '';
+        let lastBatches = [];
+
+        async function saveQrData(payload) {
+            const body = JSON.stringify(payload);
+            try {
+                const res = await fetch(GS_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body
+                });
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+                }
+                return await res.json();
+            } catch (postErr) {
+                console.warn('POST başarısız, GET deneniyor:', postErr?.message || postErr);
+                const res = await fetch(`${GS_URL}?action=create&data=${encodeURIComponent(body)}`, { method: 'GET' });
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+                }
+                const txt = await res.text();
+                try {
+                    return JSON.parse(txt);
+                } catch (parseErr) {
+                    throw new Error('Yanıt çözülemedi: ' + parseErr.message);
+                }
+            }
+        }
+        
+        async function generateQRCode() {
+            console.log('QR kod oluşturuluyor...');
+            
+            // Loading overlay'i göster
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            loadingOverlay.classList.add('active');
+            
+            const productCode = document.getElementById('productCode').value;
+            const palletPrefix = document.getElementById('palletPrefix').textContent;
+            const palletNumber = document.getElementById('palletNumber').value;
+            
+            console.log('Ürün Kodu:', productCode);
+            console.log('Palet:', palletPrefix + palletNumber);
+            
+            const statusEl = document.getElementById('qrStatus');
+            document.getElementById('qrResultArea').style.display = 'block';
+            statusEl.textContent = '';
+            statusEl.style.color = '#9ca3af';
+
+            if (!palletNumber) {
+                console.log('Palet numarası yok!');
+                const msg = 'Palet numarası zorunlu, lütfen girin.';
+                statusEl.textContent = msg;
+                statusEl.style.color = '#ef4444';
+                showAlert(msg);
+                loadingOverlay.classList.remove('active');
+                return;
+            }
+            
+            // Tüm şarj numaralarını topla
+            const batches = [];
+            const batchItems = document.querySelectorAll('.batch-item');
+            const isProduct6312011 = (productCode || '') === '6312011';
+            
+            console.log('Şarj sayısı:', batchItems.length);
+            
+            batchItems.forEach(item => {
+                const inputs = item.querySelectorAll('input, select');
+                const batchNum = inputs[0].value; // İlk iki rakam
+                const batchLetter1 = inputs[1].value; // F veya A
+                const batchDay = inputs[2].value; // Gün
+                const batchLetter2 = inputs[3].value; // Son harf
+                const quantity = inputs[4].value; // Adet
+                
+                console.log('Şarj:', batchNum, batchLetter1, batchDay, batchLetter2, quantity);
+                
+                // 6312011 için tüm şarj alanları zorunlu, diğer ürünler için sadece adet
+                if (isProduct6312011) {
+                    if (batchNum && batchLetter1 && batchDay && batchLetter2 && quantity) {
+                        batches.push(`${batchNum}${batchLetter1}${batchDay}${batchLetter2}${quantity}`);
+                    }
+                } else {
+                    // Diğer ürünler: sadece adet varsa ekle (şarj no zorunlu değil)
+                    if (quantity) {
+                        const batchId = batchNum && batchLetter1 && batchDay && batchLetter2 
+                            ? `${batchNum}${batchLetter1}${batchDay}${batchLetter2}` 
+                            : '-';
+                        batches.push(`${batchId}${quantity}`);
+                    }
+                }
+            });
+            
+            if (isProduct6312011 && batches.length === 0) {
+                console.log('Şarj/adet yok!');
+                const msg = 'Şarj numarası ve adet bilgisi zorunlu.';
+                statusEl.textContent = msg;
+                statusEl.style.color = '#ef4444';
+                showAlert(msg);
+                loadingOverlay.classList.remove('active');
+                return;
+            }
+
+            if (isProduct6312011) {
+                const incompleteRows = [];
+                batchItems.forEach((item, idx) => {
+                    const inputs = item.querySelectorAll('input, select');
+                    const fields = [inputs[0].value, inputs[1].value, inputs[2].value, inputs[3].value, inputs[4].value];
+                    if (fields.some(v => !v)) {
+                        incompleteRows.push(idx + 1);
+                    }
+                });
+                if (incompleteRows.length) {
+                    const msg = `6312011 için tüm şarj satırları eksiksiz olmalı. Eksik satırlar: ${incompleteRows.join(', ')}`;
+                    statusEl.textContent = msg;
+                    statusEl.style.color = '#ef4444';
+                    showAlert(msg);
+                    loadingOverlay.classList.remove('active');
+                    return;
+                }
+            }
+            
+            // Tekrar eden şarj kontrolü (sadece 6312011 için)
+            if (isProduct6312011) {
+                const batchNumbers = [];
+                const duplicates = new Set();
+                
+                batchItems.forEach(item => {
+                    const inputs = item.querySelectorAll('input, select');
+                    const batchNum = inputs[0].value;
+                    const batchLetter1 = inputs[1].value;
+                    const batchDay = inputs[2].value;
+                    const batchLetter2 = inputs[3].value;
+                    
+                    if (batchNum && batchLetter1 && batchDay && batchLetter2) {
+                        const fullBatchNo = `${batchNum}${batchLetter1}${batchDay}${batchLetter2}`;
+                        
+                        if (batchNumbers.includes(fullBatchNo)) {
+                            duplicates.add(fullBatchNo);
+                        } else {
+                            batchNumbers.push(fullBatchNo);
+                        }
+                    }
+                });
+                
+                if (duplicates.size > 0) {
+                    const duplicateList = Array.from(duplicates).join(', ');
+                    const msg = `⚠️ Aynı şarj numarası birden fazla kez girilmiş! Tekrar eden şarjlar: ${duplicateList}`;
+                    statusEl.textContent = msg;
+                    statusEl.style.color = '#ef4444';
+                    showAlert(msg);
+                    loadingOverlay.classList.remove('active');
+                    return;
+                }
+            }
+            
+            // Toplam adet kontrolü
+            let totalQuantity = 0;
+            batchItems.forEach(item => {
+                const inputs = item.querySelectorAll('input, select');
+                const quantity = parseInt(inputs[4].value) || 0;
+                totalQuantity += quantity;
+            });
+            
+            if (isProduct6312011) {
+                // 6312011 için 30 veya 36 adet geçerli
+                if (totalQuantity === 36) {
+                    const isSafHolland = await showConfirm('SAF HOLLAND kutusu ile mi paketlendi?');
+                    if (!isSafHolland) {
+                        const msg = `⚠️ Bu işlem iptal edildi. 36 adet kapasitesi sadece SAF HOLLAND kutusu için geçerlidir.`;
+                        statusEl.textContent = msg;
+                        statusEl.style.color = '#ef4444';
+                        loadingOverlay.classList.remove('active');
+                        return;
+                    }
+                } else if (totalQuantity !== 30) {
+                    const msg = `⚠️ Toplam adet ${totalQuantity}. Bu ürün (6312011) için sadece 30 veya 36 adet geçerlidir!`;
+                    statusEl.textContent = msg;
+                    statusEl.style.color = '#ef4444';
+                    showAlert(msg);
+                    loadingOverlay.classList.remove('active');
+                    return;
+                }
+            }
+            
+            // Önce QRData'ya kaydet ve ID al
+            statusEl.textContent = 'QRData kaydı oluşturuluyor...';
+            
+            try {
+                // Şarjları parse et => { batchNo, quantity }
+                const batchesData = batches.map(b => {
+                    const matchQty = b.match(/\d+$/);
+                    const quantity = matchQty ? matchQty[0] : '';
+                    const batchNo = quantity ? b.substring(0, b.length - quantity.length) : b;
+                    return { batchNo, quantity };
+                });
+
+                const payload = {
+                    action: 'create',
+                    productCode,
+                    palletNo: palletPrefix + palletNumber,
+                    batches: batchesData
+                };
+
+                console.log('QRData create payload:', payload);
+
+                let qrId = '';
+                try {
+                    const response = await saveQrData(payload);
+                    console.log('QRData yanıt:', response);
+                    if (response.success && response.id) {
+                        qrId = response.id;
+                        console.log('QRData kaydedildi, ID:', qrId);
+                    } else {
+                        throw new Error(response.message || 'ID alınamadı');
+                    }
+                } catch(e) {
+                    console.error('JSON parse hatası:', e);
+                    const msg = '❌ QRData kayıt hatası: ' + e.message;
+                    statusEl.textContent = msg;
+                    statusEl.style.color = '#ef4444';
+                    showAlert(msg);
+                    loadingOverlay.classList.remove('active');
+                    return;
+                }
+
+                // Şimdi ID ile QR oluştur
+                statusEl.textContent = 'QR kod oluşturuluyor...';
+                const size = 250;
+                const apiUrl = `https://quickchart.io/qr?text=${encodeURIComponent(qrId)}&size=${size}&margin=2&ecLevel=H`;
+                const qrContainer = document.getElementById('qrCodeContainer');
+                qrContainer.innerHTML = '';
+                qrContainer.classList.add('show');
+
+                let img = new Image();
+                img.width = size;
+                img.height = size;
+                img.alt = 'QR Code';
+                img.onload = () => {
+                    statusEl.textContent = '✅ QR kod oluşturuldu (ID: ' + qrId + ')';
+                    statusEl.style.color = '#10b981';
+                    lastQRCodeURL = apiUrl;
+                    lastPalletNo = palletPrefix + palletNumber;
+                    lastBatches = batches;
+                    qrContainer.appendChild(img);
+                    
+                    // Başarı notifikasyonu göster ve loading overlay gizle
+                    loadingOverlay.classList.remove('active');
+                    const successNotif = document.getElementById('successNotification');
+                    const successText = document.getElementById('successText');
+                    successText.textContent = 'Başarı İle Oluşturuldu Kayıt Edildi';
+                    successNotif.classList.add('active');
+                    setTimeout(() => {
+                        successNotif.classList.remove('active');
+                    }, 2000);
+                
+                    setTimeout(() => {
+                        document.getElementById('qrResultArea').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 100);
+                };
+                img.onerror = async () => {
+                    // data: URL fallback
+                    try {
+                        const res2 = await fetch(apiUrl, { mode: 'cors' });
+                        if (!res2.ok) throw new Error('QR servisi yanıt vermedi');
+                        const blob = await res2.blob();
+                        const dataUrl = await new Promise((resolve, reject) => {
+                            const reader = new FileReader();
+                            reader.onloadend = () => resolve(reader.result);
+                            reader.onerror = reject;
+                            reader.readAsDataURL(blob);
+                        });
+                        const img2 = new Image();
+                        img2.width = size;
+                        img2.height = size;
+                        img2.alt = 'QR Code';
+                        img2.onload = () => {
+                            statusEl.textContent = '✅ QR kod oluşturuldu (ID: ' + qrId + ')';
+                            statusEl.style.color = '#10b981';
+                            lastQRCodeURL = dataUrl;
+                            lastPalletNo = palletPrefix + palletNumber;
+                            lastBatches = batches;
+                            qrContainer.appendChild(img2);
+                            
+                            // Başarı notifikasyonu göster ve loading overlay gizle
+                            loadingOverlay.classList.remove('active');
+                            const successNotif = document.getElementById('successNotification');
+                            const successText = document.getElementById('successText');
+                            successText.textContent = 'Başarı İle Oluşturuldu Kayıt Edildi';
+                            successNotif.classList.add('active');
+                            setTimeout(() => {
+                                successNotif.classList.remove('active');
+                            }, 2000);
+                            
+                            setTimeout(() => {
+                                document.getElementById('qrResultArea').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            }, 100);
+                        };
+                        img2.onerror = () => {
+                            const msg = '❌ QR yüklenemedi';
+                            statusEl.textContent = msg;
+                            statusEl.style.color = '#ef4444';
+                            showAlert(msg);
+                            loadingOverlay.classList.remove('active');
+                        };
+                        img2.src = dataUrl;
+                    } catch (e) {
+                        console.error('QR fetch hatası:', e);
+                            const msg = '❌ QR oluşturulamadı: ' + e.message;
+                            statusEl.textContent = msg;
+                            statusEl.style.color = '#ef4444';
+                            showAlert(msg);
+                            loadingOverlay.classList.remove('active');
+                    }
+                };
+                img.src = apiUrl;
+            } catch (error) {
+                console.error('QR oluşturma hatası:', error);
+                    const msg = '❌ Hata: ' + error.message;
+                    statusEl.textContent = msg;
+                    statusEl.style.color = '#ef4444';
+                    showAlert(msg);
+                    loadingOverlay.classList.remove('active');
+            }
+        }
+
+        async function downloadQRCode() {
+            if (!lastQRCodeURL) return;
+            const productCode = document.getElementById('productCode').value;
+            const palletPrefix = document.getElementById('palletPrefix').textContent;
+            const palletNumber = document.getElementById('palletNumber').value;
+
+            try {
+                const res = await fetch(lastQRCodeURL, { mode: 'cors' });
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `QR_${productCode}_${palletPrefix}${palletNumber}.png`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+            } catch (e) {
+                console.error('İndirme hatası:', e);
+                // Fallback: doğrudan resmi yeni sekmede aç
+                window.open(lastQRCodeURL, '_blank');
+            }
+        }
+
+        function printQRCode() {
+            if (!lastQRCodeURL) return;
+            const productCode = document.getElementById('productCode').value;
+            const palletNo = lastPalletNo || (document.getElementById('palletPrefix').textContent + document.getElementById('palletNumber').value);
+
+            const win = window.open('', '_blank');
+            const allBatches = lastBatches || [];
+            const batchGroups = [];
+            for (let i = 0; i < allBatches.length; i += 12) {
+                batchGroups.push(allBatches.slice(i, i + 12));
+            }
+            while (batchGroups.length < 3) batchGroups.push([]);
+            const boxes = batchGroups.slice(0, 3);
+            
+            const createBoxHtml = (batches) => {
+                const batchHtml = batches.map(b => {
+                    const qtyMatch = b.match(/(\d+)$/);
+                    const qty = qtyMatch ? qtyMatch[1] : '';
+                    const bn = qty ? b.slice(0, -qty.length) : b;
+                    return `<div class="batch-item">${bn}-${qty}</div>`;
+                }).join('');
+                return `<div class="box"><div class="box-content">${batchHtml || '<div class="batch-item">-</div>'}</div></div>`;
+            };
+
+            win.document.write(`
+                <html>
+                    <head>
+                        <title>Etiket Yazdır - ${palletNo}</title>
+                        <style>
+                            @page { size: 90mm 60mm; margin: 0; }
+                            * { box-sizing: border-box; margin: 0; padding: 0; }
+                            body { margin: 0; font-family: Arial, sans-serif; color: #000; background: white; }
+                            .label { width: 90mm; height: 60mm; padding: 3mm; display: flex; flex-direction: column; page-break-after: always; position: relative; transform: rotate(180deg); }
+                            .label:last-child { page-break-after: avoid; }
+                            
+                            /* Etiket 1: QR Kodlu */
+                            .label-qr { position: relative; width: 100%; height: 100%; }
+                            .label-qr .qr-section { position: absolute; right: 0mm; bottom: 0mm; top: 0mm; }
+                            .label-qr .qr-section img { width: 45mm; height: 45mm; display: block; }
+                            .label-qr .info { position: absolute; left: 5mm; top: 20mm; }
+                            .label-qr .pallet-no { font-size: 22pt; font-weight: 700; line-height: 1.2; margin-bottom: 5mm; }
+                            .label-qr .product-code { font-size: 13pt; font-weight: 400; line-height: 1.2; }
+                            
+                            /* Etiket 2: Sadece Yazı - 3 Sütunlu Grid (6 şarj max) */
+                            .label-text { display: flex; flex-direction: column; padding: 2mm; width: 100%; height: 100%; }
+                            .label-text .title { font-size: 14pt; font-weight: 700; text-align: center; margin-bottom: 1mm; }
+                            .label-text .product-line { font-size: 8pt; font-weight: 600; text-align: center; margin-bottom: 1mm; }
+                            .boxes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1mm; flex: 1; }
+                            .box { border: none; border-radius: 0; padding: 0.5mm; display: flex; }
+                            .box-content { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.4mm 0.6mm; width: 100%; align-content: start; }
+                            .batch-item { font-size: 10.5pt; font-weight: 600; text-align: center; line-height: 1.1; white-space: nowrap; }
+                            
+                            @media print {
+                                body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                            }
+                        </style>
+                    </head>
+                    <body>
+                        <!-- QR Kodlu Etiket: 4 Adet -->
+                        <div class="label">
+                            <div class="label-qr">
+                                <div class="info">
+                                    <div class="pallet-no">${palletNo}</div>
+                                    <div class="product-code">${productCode}</div>
+                                </div>
+                                <div class="qr-section">
+                                    <img src="${lastQRCodeURL}" alt="QR" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="label">
+                            <div class="label-qr">
+                                <div class="info">
+                                    <div class="pallet-no">${palletNo}</div>
+                                    <div class="product-code">${productCode}</div>
+                                </div>
+                                <div class="qr-section">
+                                    <img src="${lastQRCodeURL}" alt="QR" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="label">
+                            <div class="label-qr">
+                                <div class="info">
+                                    <div class="pallet-no">${palletNo}</div>
+                                    <div class="product-code">${productCode}</div>
+                                </div>
+                                <div class="qr-section">
+                                    <img src="${lastQRCodeURL}" alt="QR" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="label">
+                            <div class="label-qr">
+                                <div class="info">
+                                    <div class="pallet-no">${palletNo}</div>
+                                    <div class="product-code">${productCode}</div>
+                                </div>
+                                <div class="qr-section">
+                                    <img src="${lastQRCodeURL}" alt="QR" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Şarj Detaylı Etiket: Her kutuya 6 şarj -->
+                        <div class="label">
+                            <div class="label-text">
+                                <div class="title">${palletNo}</div>
+                                <div class="product-line">${productCode}</div>
+                                <div class="boxes-grid">
+                                    ${boxes.map((group) => createBoxHtml(group)).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </body>
+                </html>
+            `);
+            win.document.close();
+            setTimeout(() => win.print(), 250);
+        }
+
+        // Google Sheets entegrasyonu
+        // saveToGoogleSheets artık gereksiz (generateQRCode içinde action=create çağrılıyor)
+
+        // Bağlantı testi: selftest endpointini yeni sekmede aç
+        function testConnection() {
+            if (!GS_URL) return;
+            const selftestUrl = GS_URL + '?action=selftest';
+            window.open(selftestUrl, '_blank');
+        }
+    </script>
+</body>
+</html>

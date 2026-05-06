@@ -1,0 +1,220 @@
+================================================================================
+GOOGLE APPS SCRIPT - FRENBU PALET İZLENEBİLİRLİK SİSTEMİ
+Versiyon: v20-dual-write
+Tarihi: 31 Ocak 2026
+================================================================================
+
+KONFIGÜRASYON:
+- Spreadsheet ID: 1y-OAK2vXbbkL4cCgxSqL1KOV-RvvOEAW-INkvinABgY
+- Ana Sheet: FRENBU Palet Sistemi
+- QR Data Sheet: QRData
+- QR Kod API: https://quickchart.io/qr
+
+================================================================================
+AÇIKLAMA:
+================================================================================
+
+Bu Google Apps Script, FRENBU Palet İzlenebilirlik Sisteminin backend'ini yönetir.
+Temel işlevler:
+- Palet bilgilerini Google Sheets'e kaydetme
+- QR kod ID'si oluşturma ve yönetme
+- Palet numarasına göre arama
+- İstatistik alma
+- QR kod veri çözme
+
+================================================================================
+YAPISI:
+================================================================================
+
+SHEET_NAME (Ana Tablo - FRENBU Palet Sistemi):
+- Sütun 1: Tarih (dd.MM.yyyy)
+- Sütun 2: Saat (HH:mm)
+- Sütun 3: Ürün Kodu
+- Sütun 4: Palet No
+- Sütun 5: Şarj No
+- Sütun 6: Adet
+- Sütun 7: QR Kod fotoğraf linki
+
+QR_DATA_SHEET (QR Veri Tablosu - QRData):
+- Sütun 1: ID (benzersiz QR kod ID'si)
+- Sütun 2: Ürün Kodu
+- Sütun 3: Palet No
+- Sütun 4: Şarjlar (JSON formatında)
+- Sütun 5: Oluşturma Tarihi
+
+================================================================================
+FONKSİYONLAR:
+================================================================================
+
+1. jsonOut(o)
+   - JSON çıktısını ContentService üzerinden sunma
+   - MIME type: application/json
+
+2. getOrCreateSheet_(name)
+   - Belirtilen adda sheet oluşturur veya var olanı döndürür
+   - QRData sheet'i için özel başlık ve stil ayarlaması yapar
+   - Sütun genişliklerini otomatik ayarlar
+
+3. doGet(e) - GET İSTEKLERİ
+   
+   Desteklenen Actions:
+   
+   a) action=get&id=ID_KODU
+      - QRData sheet'inden belirtilen ID ile palet bilgilerini getirir
+      - Cevap: {success, id, productCode, palletNo, batches[], timestamp}
+      
+   b) action=create
+      - Yeni palet kaydı oluşturur
+      - data parametresinde JSON format: {id, productCode, palletNo, batches[]}
+      - Otomatik ID oluşturur (format: yyMMdd + 4 karakterli random)
+      - QRData ve ana sheet'e kayıt yapır
+      - Cevap: {success, id}
+      
+   c) action=selftest
+      - Sistem kontrolü yapıp bilgi döner
+      - Cevap: {ok, version, lastRow, locale}
+      
+   d) action=migrate
+      - QR kod linklerini düzeltme işlemi
+      
+   e) action=ping (varsayılan)
+      - Basit kontrol ping
+
+4. doPost(e) - POST İSTEKLERİ
+   
+   JSON gövdesinde action parametresi ile işlem belirtilir:
+   
+   a) action: 'create'
+      - GET create ile aynı işlevsellik
+      - POST üzerinden gönderilen JSON ile palet kaydı oluşturur
+      
+   b) action: 'decode'
+      - QR kod string'ini çözme
+      - Giriş: {action: 'decode', qrCode: 'P:productCode|L:palletNo|B:batch1qty,batch2qty,...'}
+      - Cevap: {success, data: {productCode, palletNo, batches[]}}
+      
+   c) action: 'search'
+      - Palet numarasına göre arama
+      - Giriş: {action: 'search', palletNo: 'XXXX'}
+      - Cevap: {success, data: [{tarih, saat, urunKodu, paletNo, sarjNo, adet, qrLink}, ...]}
+      
+   d) action: 'stats'
+      - Sistemin istatistiklerini al
+      - Cevap: {success, data: {toplamKayit, toplamAdet, bugunKayit, bugunAdet}}
+
+5. ensurePlainUrlThenRich(cell, url, text)
+   - Hücreye URL ve rich text uygulaması yapar
+   - Formül temizler, URL'yi metin olarak set eder
+   - Ardından RichTextValue ile link formatını uygulamaya çalışır
+   - Başarısızlık durumunda düz URL bırakır
+
+6. migrateFixAllG()
+   - Ana sheet'in 7. sütunundaki (QR Kod linki) tüm hücrelerini düzeltir
+   - Eski HYPERLINK formülleri veya hatalı biçimlendirmeleri temizler
+   - Yeni ensurePlainUrlThenRich formatı ile yazılır
+   - Döner: {ok: true, fixed: düzeltilen_hücre_sayısı}
+
+7. decodeQRData(qrCode)
+   - Kompakt QR kod formatını ayrıştırır
+   - Format: "P:productCode|L:palletNo|B:batch1,batch2,..."
+   - Cevap: {success, data: {productCode, palletNo, batches[]}}
+   - batches: [{batchNo, quantity}, ...]
+
+8. searchByPalletNo(palletNo)
+   - Palet numarasına göre ana sheet'te arama yapar
+   - Tüm eşleşen satırları döner
+   - Cevap: {success, data: [{tarih, saat, urunKodu, paletNo, sarjNo, adet, qrLink}, ...]}
+   - Hata: {success: false, message: 'Palet bulunamadı'}
+
+9. getStatistics()
+   - Sistem istatistiklerini hesaplar
+   - Toplam kayıt sayısı, toplam adet
+   - Bugünkü kayıt sayısı, bugünkü adet
+   - Cevap: {success, data: {toplamKayit, toplamAdet, bugunKayit, bugunAdet}}
+
+10. testWrite()
+    - Test fonksiyonu
+    - 2. satır, 7. sütuna test linki yazma
+
+================================================================================
+ÖNEMLI NOTLAR:
+================================================================================
+
+1. Çift Yazma (Dual Write):
+   - Hem QRData sheet'ine (ID ve şarjlar JSON olarak)
+   - Hem ana sheet'ine (her şarj için satır) yazılır
+
+2. QR Kod Linki:
+   - https://quickchart.io/qr?text={ID}&size=300&margin=2&ecLevel=H
+   - Yazma işlemi sırasında otomatik oluşturulur
+
+3. ID Oluşturma:
+   - Format: YYMMDDxxxx
+   - Örnek: 260131AB2K (31 Ocak 2026 tarihli)
+   
+4. Zaman Dilimi:
+   - GMT+3 kullanılarak Türkiye'ye uygun tarih/saat formatı
+
+5. Hata Yönetimi:
+   - Tüm işlemler try-catch ile korunur
+   - JSON cevaplar daima version bilgisi içerir
+
+================================================================================
+API ÇAĞRI ÖRNEKLERİ:
+================================================================================
+
+1. Yeni Palet Oluştur (GET):
+   GET /?action=create&data={"productCode":"PROD123","palletNo":"3026B-8","batches":[{"batchNo":"BATCH1","quantity":"100"}]}
+
+2. Yeni Palet Oluştur (POST):
+   POST /
+   {
+     "action": "create",
+     "productCode": "PROD123",
+     "palletNo": "3026B-8",
+     "batches": [
+       {"batchNo": "BATCH1", "quantity": "100"},
+       {"batchNo": "BATCH2", "quantity": "150"}
+     ]
+   }
+
+3. ID ile Bilgi Getir:
+   GET /?action=get&id=260131AB2K
+
+4. QR Kod Çöz:
+   POST /
+   {
+     "action": "decode",
+     "qrCode": "P:PROD123|L:3026B-8|B:BATCH1100,BATCH2150"
+   }
+
+5. Palet No ile Ara:
+   POST /
+   {
+     "action": "search",
+     "palletNo": "3026B-8"
+   }
+
+6. İstatistik Al:
+   GET /?action=stats
+   veya
+   POST / {"action": "stats"}
+
+================================================================================
+GEREKLİ İZİNLER:
+================================================================================
+
+Google Apps Script'in çalışması için:
+- Google Sheets API erişimi
+- Spreadsheet ile etkileşim yetkisi
+- ContentService erişimi (JSON output için)
+
+================================================================================
+TAKVIM:
+================================================================================
+
+Oluşturulma: 31 Ocak 2026
+Versiyon: v20-dual-write
+Son Güncelleme: 31 Ocak 2026
+
+================================================================================
